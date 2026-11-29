@@ -5,7 +5,7 @@ import { parse } from "date-fns/parse";
 import { startOfWeek } from "date-fns/startOfWeek";
 import { getDay } from "date-fns/getDay";
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import "react-datepicker/dist/react-datepicker.css";
+
 import EventModal from '../EventModal/EventModal';
 import styles from './Events.module.css';
 import { useModalStatus } from '../../context/useModalStatus';
@@ -29,7 +29,7 @@ export default function Events() {
   const { modalStatus, openModal } = useModalStatus();
   const [date, setDate] = useState(new Date());
   const [events, setEvents] = useState<CalendarEvent[]>(readEventsFromLocalStorage);
-  const [startDatePicker, setStartDatePicker] = useState('');
+  const [startDatePicker, setStartDatePicker] = useState(new Date());
   const [endDatePicker, setEndDatePicker] = useState('');
 
   const [modalType, setModalType] = useState<'add' | 'edit'>('add');
@@ -42,18 +42,17 @@ export default function Events() {
   const handleSelect = (slotInfo: SlotInfo) => {
     setModalType('add');
     setSelectedEvent(null);
-    setStartDatePicker(slotInfo.start.toISOString());
+    //setStartDatePicker(slotInfo.start.toISOString());
+    setStartDatePicker(slotInfo.start);
     setEndDatePicker(slotInfo.end.toISOString());
     openModal();
   
   }
 
-  const handleDateClick = (e: CalendarEvent) => {
+  const handleSelectEvent = (e: CalendarEvent) => {
     setModalType('edit');
-    setStartDatePicker(e.start.toISOString());
+    setStartDatePicker(e.start);
     
-    console.log(e);
-    console.log(events);
     setSelectedEvent(e);
     openModal();
   };
@@ -67,15 +66,13 @@ export default function Events() {
   }
 
   const onDelete = (id: string) => {
-    console.log(id);
     setEvents( (prev) => prev.filter(e => e.id !== id))
   }
 
   return (
     <div className={styles.calendar}>
         <h2>Calendar</h2>
-        <div>
-        </div>
+        
         <Calendar
             views={["month"]}
             selectable
@@ -85,7 +82,7 @@ export default function Events() {
             endAccessor="end"
             style={{ height: 700 }}
             onSelectSlot={handleSelect}
-            onSelectEvent={handleDateClick}
+            onSelectEvent={handleSelectEvent}
             date={date}
             onNavigate={setDate}
         />

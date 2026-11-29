@@ -1,5 +1,6 @@
 export type ButtonProps = {
   text: string | React.ReactNode;
   className?: string;
-  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void; // Made optional with '?'
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  disabled?: boolean;
 }

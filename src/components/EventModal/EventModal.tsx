@@ -10,7 +10,7 @@ interface EventModalProps {
     onAdd: (event: CalendarEvent) => void;
     onEdit: (id:string, title:string) => void;
     onDelete: (id: string) => void;
-    start: string;
+    start: Date;
     end: string;
     event: CalendarEvent | null;
 }
@@ -27,11 +27,13 @@ export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, 
         day: "numeric",
     });
     const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if ( e.target.value.trim() === '' ) {
-            setTitle('');
-        } else {
-            setTitle(e.target.value);
-        }
+        // if ( e.target.value.trim() === '' ) {
+        //     setTitle('');
+        // } else {
+        //     setTitle(e.target.value);
+        // }
+
+        setTitle(e.target.value);
     };
     const handleClickClose = () => {
         closeModal();
@@ -39,26 +41,37 @@ export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, 
 
     const handleClickAdd = () => {
 
-        if(title.trim().length === 0) {
+        // if(title.trim().length === 0) {
+        //     return;
+        // }
+
+        const trimmedTitle = title.trim();
+
+        if (!trimmedTitle) {
+            alert('Please type title.');
             return;
         }
 
+        setTitle(trimmedTitle);
+
         onAdd({id: uuidv4(), title, start: new Date(start), end: new Date(end)});
-        console.log(modalType);
         
         closeModal();
     }
 
     const handleClickEdit = () => {
-        if(title.trim().length === 0) {
+        const trimmedTitle = title.trim();
+
+        if (!trimmedTitle) {
+            alert('Please type title.');
             return;
         }
+
+        setTitle(trimmedTitle);
 
         if( event === null ) return;
 
         onEdit(event.id, title);
-
-        console.log(modalType, event);
         closeModal();
     }
 
@@ -82,10 +95,10 @@ export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, 
                     onChange={handleTitleChange}
                 />
                 <Button text={'Cancel'} onClick={handleClickClose} />
-                { modalType === 'add' && <Button text={'Submit'} onClick={handleClickAdd} className={title === '' ? 'invalid' : ''} />}
+                { modalType === 'add' && <Button text={'Add'} onClick={handleClickAdd} className={title.trim() === '' ? 'invalid' : ''} disabled={title.trim() === '' && true} />}
                 { modalType === 'edit' && (
                     <>
-                        <Button text={'Edit'} onClick={handleClickEdit} className={title === '' ? 'invalid' : ''} />
+                        <Button text={'Save'} onClick={handleClickEdit} className={title.trim() === '' ? 'invalid' : ''} disabled={title.trim() === '' && true} />
                         <Button text={'Delete'} onClick={handleClickDelete} className='alert' />    
                     </>
                 )}
