@@ -24,35 +24,42 @@ const locales = {
     locales
   });
   
+  export type ModalState =
+  | { type: 'add'; start: Date; end: Date }
+  | { type: 'edit'; event: CalendarEvent };
 
 export default function Events() {
-  const { modalStatus, openModal } = useModalStatus();
+  const { openModal } = useModalStatus();
+  const [modal, setModal] = useState<ModalState | null>(null);
   const [date, setDate] = useState(new Date());
   const [events, setEvents] = useState<CalendarEvent[]>(readEventsFromLocalStorage);
   const [startDatePicker, setStartDatePicker] = useState(new Date());
-  const [endDatePicker, setEndDatePicker] = useState('');
+  const [endDatePicker, setEndDatePicker] = useState(new Date());
 
-  const [modalType, setModalType] = useState<'add' | 'edit'>('add');
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const modalType = selectedEvent ? 'edit' : 'add';
 
   useEffect( () => {
-    localStorage.setItem('events', JSON.stringify(events));
+    
+    try {
+      localStorage.setItem('events', JSON.stringify(events));
+
+    } catch(error) {
+      console.error('Failed to save events', error);
+    }
   }, [events] )
 
   const handleSelect = (slotInfo: SlotInfo) => {
-    setModalType('add');
+    setModal({ type: 'add', start: slotInfo.start, end: slotInfo.end })
     setSelectedEvent(null);
-    //setStartDatePicker(slotInfo.start.toISOString());
     setStartDatePicker(slotInfo.start);
-    setEndDatePicker(slotInfo.end.toISOString());
+    setEndDatePicker(slotInfo.end);
     openModal();
-  
   }
 
   const handleSelectEvent = (e: CalendarEvent) => {
-    setModalType('edit');
     setStartDatePicker(e.start);
-    
+    setModal({ type: 'edit', event: e })
     setSelectedEvent(e);
     openModal();
   };
@@ -87,7 +94,7 @@ export default function Events() {
             onNavigate={setDate}
         />
         {
-          modalStatus &&
+          modal &&
           <EventModal
             modalType={modalType}
             onAdd={onAdd}
@@ -96,6 +103,7 @@ export default function Events() {
             start={startDatePicker}
             end={endDatePicker}
             event={selectedEvent}
+            modal={modal}
           />
         }
     </div>

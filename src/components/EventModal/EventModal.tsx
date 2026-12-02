@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import Button from '../Button/Button';
 import { useModalStatus } from '../../context/useModalStatus';
 import type { CalendarEvent } from '../../types/calendarEvent';
+import type { ModalState } from '../Events/Events';
 
 interface EventModalProps {
     modalType: 'add' | 'edit';
@@ -11,28 +12,22 @@ interface EventModalProps {
     onEdit: (id:string, title:string) => void;
     onDelete: (id: string) => void;
     start: Date;
-    end: string;
+    end: Date;
     event: CalendarEvent | null;
+    modal: ModalState;
 }
 
-export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, end, event }: EventModalProps) {
+export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, end, event, modal }: EventModalProps) {
+    console.log(modal);
     const [title, setTitle] = useState( event?.title ?? '' );
-    
+    const trimmedTitle = title.trim();
     const { modalStatus, closeModal } = useModalStatus();
-    
-    const displayCalendarDate = start.toString();
-    const displayFormattedDate = new Date(displayCalendarDate).toLocaleDateString("en-US", {
+    const displayFormattedDate = start.toLocaleDateString("en-US", {
         year: "numeric",
         month: "short",
         day: "numeric",
     });
     const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        // if ( e.target.value.trim() === '' ) {
-        //     setTitle('');
-        // } else {
-        //     setTitle(e.target.value);
-        // }
-
         setTitle(e.target.value);
     };
     const handleClickClose = () => {
@@ -40,38 +35,17 @@ export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, 
     }
 
     const handleClickAdd = () => {
-
-        // if(title.trim().length === 0) {
-        //     return;
-        // }
-
-        const trimmedTitle = title.trim();
-
-        if (!trimmedTitle) {
-            alert('Please type title.');
-            return;
-        }
-
         setTitle(trimmedTitle);
 
-        onAdd({id: uuidv4(), title, start: new Date(start), end: new Date(end)});
+        onAdd({id: uuidv4(), title: trimmedTitle, start, end});
         
         closeModal();
     }
 
     const handleClickEdit = () => {
-        const trimmedTitle = title.trim();
-
-        if (!trimmedTitle) {
-            alert('Please type title.');
-            return;
-        }
-
-        setTitle(trimmedTitle);
-
         if( event === null ) return;
 
-        onEdit(event.id, title);
+        onEdit(event.id, trimmedTitle);
         closeModal();
     }
 
@@ -83,7 +57,6 @@ export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, 
     }
 
     return <>
-        {modalStatus && 
         <div    
             className={`${ modalStatus === true ? 'open' : 'close' } ${styles.bg}`}
         >
@@ -95,17 +68,15 @@ export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, 
                     onChange={handleTitleChange}
                 />
                 <Button text={'Cancel'} onClick={handleClickClose} />
-                { modalType === 'add' && <Button text={'Add'} onClick={handleClickAdd} className={title.trim() === '' ? 'invalid' : ''} disabled={title.trim() === '' && true} />}
+                { modalType === 'add' && <Button text={'Add'} onClick={handleClickAdd} className={trimmedTitle === '' ? 'invalid' : ''} disabled={!trimmedTitle} />}
                 { modalType === 'edit' && (
                     <>
-                        <Button text={'Save'} onClick={handleClickEdit} className={title.trim() === '' ? 'invalid' : ''} disabled={title.trim() === '' && true} />
+                        <Button text={'Save'} onClick={handleClickEdit} className={trimmedTitle === '' ? 'invalid' : ''} disabled={!trimmedTitle} />
                         <Button text={'Delete'} onClick={handleClickDelete} className='alert' />    
                     </>
                 )}
             </div>
         </div>
-        
-        }
     </>
         
     
