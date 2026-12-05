@@ -2,27 +2,22 @@ import { useState } from 'react';
 import styles from './EventModal.module.css';
 import { v4 as uuidv4 } from 'uuid';
 import Button from '../Button/Button';
-import { useModalStatus } from '../../context/useModalStatus';
 import type { CalendarEvent } from '../../types/calendarEvent';
-import type { ModalState } from '../Events/Events';
+import type { ModalState } from '../../types/modalState';
 
 interface EventModalProps {
-    modalType: 'add' | 'edit';
     onAdd: (event: CalendarEvent) => void;
     onEdit: (id:string, title:string) => void;
     onDelete: (id: string) => void;
-    start: Date;
-    end: Date;
-    event: CalendarEvent | null;
+    onClose: () => void;
     modal: ModalState;
 }
 
-export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, end, event, modal }: EventModalProps) {
-    console.log(modal);
-    const [title, setTitle] = useState( event?.title ?? '' );
+export default function EventModal({ onAdd, onEdit, onDelete, onClose, modal }: EventModalProps) {
+    const [title, setTitle] = useState( modal.type === 'edit' ? modal.event.title : '' );
     const trimmedTitle = title.trim();
-    const { modalStatus, closeModal } = useModalStatus();
-    const displayFormattedDate = start.toLocaleDateString("en-US", {
+    const displayDate = modal.type === 'add' ? modal.start : modal.event.start;
+    const displayFormattedDate = displayDate.toLocaleDateString("en-US", {
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -31,36 +26,38 @@ export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, 
         setTitle(e.target.value);
     };
     const handleClickClose = () => {
-        closeModal();
+        onClose();
     }
 
     const handleClickAdd = () => {
-        setTitle(trimmedTitle);
-
-        onAdd({id: uuidv4(), title: trimmedTitle, start, end});
+        if( modal.type === 'add' ) {
+            onAdd({id: uuidv4(), title: trimmedTitle, start: modal.start, end: modal.end});
+        }
         
-        closeModal();
+        onClose();
     }
 
     const handleClickEdit = () => {
-        if( event === null ) return;
-
-        onEdit(event.id, trimmedTitle);
-        closeModal();
+        if( modal.type === 'edit' ) {
+            onEdit(modal.event.id, trimmedTitle);
+        }
+        
+        onClose();
     }
 
     const handleClickDelete = () => {
-        if( event === null ) return;
+        if( modal.type === 'edit' ) {
+            onDelete(modal.event.id);
+        }
         
-        onDelete(event.id);
-        closeModal();
+        onClose();
     }
 
     return <>
         <div    
-            className={`${ modalStatus === true ? 'open' : 'close' } ${styles.bg}`}
+            className={`${ modal.type ? 'open' : 'close' } ${styles.bg}`}
         >
-            <h3>{ modalType === 'add' ? 'Add a new Event' : 'Edit the event' } on { displayFormattedDate }</h3>
+            <h3>{ modal.type === 'add' ? 'Add a new Event' : 'Edit the event' } on { displayFormattedDate }</h3>
             <div className={styles.inputs}>
                 <input 
                     type='text'
@@ -68,8 +65,8 @@ export default function EventModal({ modalType, onAdd, onEdit, onDelete, start, 
                     onChange={handleTitleChange}
                 />
                 <Button text={'Cancel'} onClick={handleClickClose} />
-                { modalType === 'add' && <Button text={'Add'} onClick={handleClickAdd} className={trimmedTitle === '' ? 'invalid' : ''} disabled={!trimmedTitle} />}
-                { modalType === 'edit' && (
+                { modal.type === 'add' && <Button text={'Add'} onClick={handleClickAdd} className={trimmedTitle === '' ? 'invalid' : ''} disabled={!trimmedTitle} />}
+                { modal.type === 'edit' && (
                     <>
                         <Button text={'Save'} onClick={handleClickEdit} className={trimmedTitle === '' ? 'invalid' : ''} disabled={!trimmedTitle} />
                         <Button text={'Delete'} onClick={handleClickDelete} className='alert' />    

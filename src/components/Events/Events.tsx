@@ -11,6 +11,7 @@ import styles from './Events.module.css';
 import { useModalStatus } from '../../context/useModalStatus';
 import type { CalendarEvent } from '../../types/calendarEvent';
 import { enUS } from 'date-fns/locale';
+import type { ModalState } from '../../types/modalState';
 
 const locales = {
     "en-US": enUS
@@ -23,21 +24,12 @@ const locales = {
     getDay,
     locales
   });
-  
-  export type ModalState =
-  | { type: 'add'; start: Date; end: Date }
-  | { type: 'edit'; event: CalendarEvent };
 
 export default function Events() {
-  const { openModal } = useModalStatus();
+  const { openModal, closeModal } = useModalStatus();
   const [modal, setModal] = useState<ModalState | null>(null);
   const [date, setDate] = useState(new Date());
   const [events, setEvents] = useState<CalendarEvent[]>(readEventsFromLocalStorage);
-  const [startDatePicker, setStartDatePicker] = useState(new Date());
-  const [endDatePicker, setEndDatePicker] = useState(new Date());
-
-  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
-  const modalType = selectedEvent ? 'edit' : 'add';
 
   useEffect( () => {
     
@@ -51,16 +43,11 @@ export default function Events() {
 
   const handleSelect = (slotInfo: SlotInfo) => {
     setModal({ type: 'add', start: slotInfo.start, end: slotInfo.end })
-    setSelectedEvent(null);
-    setStartDatePicker(slotInfo.start);
-    setEndDatePicker(slotInfo.end);
     openModal();
   }
 
   const handleSelectEvent = (e: CalendarEvent) => {
-    setStartDatePicker(e.start);
     setModal({ type: 'edit', event: e })
-    setSelectedEvent(e);
     openModal();
   };
 
@@ -74,6 +61,11 @@ export default function Events() {
 
   const onDelete = (id: string) => {
     setEvents( (prev) => prev.filter(e => e.id !== id))
+  }
+
+  const onClose = () => {
+    setModal(null)
+    closeModal();
   }
 
   return (
@@ -96,14 +88,11 @@ export default function Events() {
         {
           modal &&
           <EventModal
-            modalType={modalType}
+            modal={modal}
             onAdd={onAdd}
             onEdit={onEdit}
             onDelete={onDelete}
-            start={startDatePicker}
-            end={endDatePicker}
-            event={selectedEvent}
-            modal={modal}
+            onClose={onClose}
           />
         }
     </div>
