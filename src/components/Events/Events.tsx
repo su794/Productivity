@@ -64,12 +64,22 @@ export default function Events() {
   }
 
   const onClose = () => {
-    setModal(null)
+    setModal(null);
     closeModal();
   }
 
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // 클릭한 대상(target)과 이벤트가 바인딩된 배경(currentTarget)이 같을 때만 닫기
+    
+    if (e.target === e.currentTarget) {
+      setModal(null);
+      closeModal();
+    }
+  };
+
   return (
-    <div className={styles.calendar}>
+    <>
+    <div className={styles.calendar} >
         <h2>Calendar</h2>
         
         <Calendar
@@ -84,18 +94,26 @@ export default function Events() {
             onSelectEvent={handleSelectEvent}
             date={date}
             onNavigate={setDate}
-        />
-        {
-          modal &&
-          <EventModal
-            modal={modal}
-            onAdd={onAdd}
-            onEdit={onEdit}
-            onDelete={onDelete}
-            onClose={onClose}
-          />
-        }
+            />
     </div>
+    {
+      modal &&
+      <>
+      <div 
+        className={styles.backdrop} 
+        onClick={handleBackdropClick}
+        aria-hidden="true"
+      ></div>
+      <EventModal
+        modal={modal}
+        onAdd={onAdd}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onClose={onClose}  
+        />
+      </>
+    }
+    </>
     
   )
 }
